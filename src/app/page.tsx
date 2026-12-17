@@ -11,6 +11,7 @@ import ShinyText from "@/components/react-bits/ShinyText";
 import SpotlightCard from "@/components/react-bits/SpotlightCard";
 import { Button } from "@/components/shadcn/button";
 import { Card, CardDescription, CardHeader, CardFooter } from "@/components/shadcn/card";
+import { getPricing } from "@/lib/pricing";
 import { salesContact } from "@/lib/sales-contact";
 
 const steps = [
@@ -20,6 +21,8 @@ const steps = [
 ];
 
 export default function Home() {
+    const pricing = getPricing();
+
     return (
         <>
             <Header />
@@ -75,7 +78,7 @@ export default function Home() {
                             Compare valores, implantação e o que acompanha cada pacote.
                         </p>
                     </div>
-                    <PricingCards />
+                    <PricingCards pricing={pricing} />
                     <p className="mx-auto mt-8 max-w-2xl text-center text-sm leading-relaxed text-muted-foreground">
                         O domínio é registrado em seu nome e pago à parte. Textos, fotos, loja virtual, agendamento, anúncios e alterações maiores têm orçamento separado.
                     </p>

@@ -9,16 +9,16 @@ import SpotlightCard from "@/components/react-bits/SpotlightCard";
 import StarBorder from "@/components/react-bits/StarBorder";
 import { Badge } from "@/components/shadcn/badge";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/shadcn/card";
+import type { PlanPrice, Pricing } from "@/lib/pricing";
 import { salesContact } from "@/lib/sales-contact";
 import { cn } from "@/lib/utils";
 
 const plans = [
     {
+        id: "noEntry",
         name: "Sem entrada",
         tagline: "Comece sem investimento inicial.",
-        price: "R$ 279",
         unit: "/mês por 12 meses",
-        recurring: "R$ 0 de entrada",
         features: [
             "Mesmo escopo do Site Essencial",
             "Implantação incluída nas parcelas",
@@ -28,11 +28,10 @@ const plans = [
         featured: false,
     },
     {
+        id: "essential",
         name: "Site Essencial",
         tagline: "Presença rápida e clara para começar.",
-        price: "R$ 990",
         unit: "de implantação",
-        recurring: "+ R$ 149/mês",
         features: [
             "Página única com seus serviços",
             "Botão de WhatsApp e mapa",
@@ -42,11 +41,10 @@ const plans = [
         featured: true,
     },
     {
+        id: "professional",
         name: "Site Profissional",
         tagline: "Estrutura completa para crescer no Google.",
-        price: "R$ 1.690",
         unit: "de implantação",
-        recurring: "+ R$ 199/mês",
         features: [
             "Até 5 páginas e formulário",
             "Configuração básica para buscas",
@@ -55,9 +53,27 @@ const plans = [
         button: "Quero o Profissional",
         featured: false,
     },
-];
+] as const;
 
-function PlanCardContent({ plan }: { plan: (typeof plans)[number] }) {
+const currency = new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+    minimumFractionDigits: 0,
+});
+const percent = new Intl.NumberFormat("pt-BR", { style: "percent", maximumFractionDigits: 1 });
+const essentialSavingsFloor = 570;
+
+function PlanCardContent({
+    plan,
+    price,
+    showEssentialSavings = false,
+}: {
+    plan: (typeof plans)[number];
+    price: PlanPrice;
+    showEssentialSavings?: boolean;
+}) {
+    const onSale = price.discount > 0;
+
     return (
         <Card className="flex w-full flex-col gap-0 border-0 bg-transparent p-7 shadow-none">
             <CardHeader className="items-center gap-2 p-0 text-center">
@@ -75,13 +91,33 @@ function PlanCardContent({ plan }: { plan: (typeof plans)[number] }) {
                     {plan.name}
                 </h3>
                 <p className="text-xs text-muted-foreground">{plan.tagline}</p>
-                <div className="mt-3 flex flex-wrap items-baseline justify-center gap-x-2">
-                    <strong className="font-heading text-4xl tracking-[-0.04em] text-foreground tabular-nums">
-                        {plan.price}
-                    </strong>
-                    <span className="text-xs text-muted-foreground">{plan.unit}</span>
+                <div className="mt-3 grid justify-items-center gap-2">
+                    {onSale && (
+                        <div className="flex flex-wrap items-center justify-center gap-2">
+                            <span className="sr-only">Preço padrão:</span>
+                            <del className="text-sm text-muted-foreground tabular-nums">{currency.format(price.standard)}</del>
+                            <Badge variant="secondary" className="rounded-full border-brand-teal/25 bg-brand-teal/10 text-brand-teal">
+                                {percent.format(price.discount)} de desconto
+                            </Badge>
+                        </div>
+                    )}
+                    <div className="flex flex-wrap items-baseline justify-center gap-x-2 gap-y-1">
+                        {onSale && <span className="sr-only">Preço promocional:</span>}
+                        {plan.id === "professional" && <span className="text-xs text-muted-foreground">a partir de</span>}
+                        <strong className="font-heading text-4xl tracking-[-0.04em] text-foreground tabular-nums sm:text-5xl">
+                            {currency.format(price.current)}
+                        </strong>
+                        <span className="text-xs text-muted-foreground">{plan.unit}</span>
+                    </div>
                 </div>
-                <p className="text-sm font-medium text-[#D6D6E2]">{plan.recurring}</p>
+                <p className="text-sm font-medium text-[#D6D6E2]">
+                    {price.monthly === null ? "R$ 0 de entrada" : `+ ${currency.format(price.monthly)}/mês`}
+                </p>
+                {/* {showEssentialSavings && (
+                    <p className="max-w-[31ch] text-xs leading-relaxed text-brand-teal">
+                        Economia de mais de {currency.format(essentialSavingsFloor)} na implantação em relação ao preço inicial do Profissional.
+                    </p>
+                )} */}
             </CardHeader>
 
             <SparkleDivider className="my-6" />
@@ -122,7 +158,9 @@ function PlanCardContent({ plan }: { plan: (typeof plans)[number] }) {
     );
 }
 
-export default function PricingCards() {
+export default function PricingCards({ pricing }: { pricing: Pricing }) {
+    const essentialSavingsInCents = Math.round((pricing.professional.current - pricing.essential.current) * 100);
+
     return (
         <div className="mt-10 grid items-stretch gap-5 md:grid-cols-3">
             {plans.map((plan, index) => (
@@ -156,7 +194,11 @@ export default function PricingCards() {
                                 borderGlow={0.7}
                                 flare={true}
                             >
-                                <PlanCardContent plan={plan} />
+                                <PlanCardContent
+                                    plan={plan}
+                                    price={pricing[plan.id]}
+                                    showEssentialSavings={plan.id === "essential" && essentialSavingsInCents > essentialSavingsFloor * 100}
+                                />
                             </SpotlightCard>
                         </StarBorder>
                     ) : (
@@ -168,7 +210,7 @@ export default function PricingCards() {
                             borderGlow={0.75}
                             flare={true}
                         >
-                            <PlanCardContent plan={plan} />
+                            <PlanCardContent plan={plan} price={pricing[plan.id]} />
                         </SpotlightCard>
                     )}
                 </Reveal>
