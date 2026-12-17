@@ -103,7 +103,7 @@ export function BlurHeading({
                 {accentText && (
                     <>
                         {" "}
-                        <span className={cn("font-serif font-normal italic", accentClassName)}>{accentText}</span>
+                        <span className={cn("font-serif font-normal italic", !inlineAccent && "block", accentClassName)}>{accentText}</span>
                     </>
                 )}
             </Tag>
@@ -124,7 +124,7 @@ export function BlurHeading({
                         direction="bottom"
                         delay={55}
                         stepDuration={0.34}
-                        className={cn(centered && !inlineAccent && "justify-center")}
+                        className={cn(centered && "justify-center")}
                     />
                     {accentText && (
                         <BlurText
@@ -138,7 +138,7 @@ export function BlurHeading({
                             stepDuration={0.36}
                             className={cn(
                                 "font-serif font-normal italic tracking-[-0.02em] text-[#EAEAF2]",
-                                centered && !inlineAccent && "justify-center",
+                                centered && "justify-center",
                                 accentClassName,
                             )}
                         />

@@ -71,17 +71,19 @@ export default function Home() {
                     </div>
                 </section>
 
-                <section id="planos" className="site-container scroll-mt-24 pt-10 pb-16 md:pt-14 md:pb-24" aria-labelledby="plans-title">
-                    <div className="mx-auto max-w-2xl text-center">
-                        <PlansHeading />
-                        <p className="mt-4 text-base text-muted-foreground md:text-lg">
-                            Compare valores, implantação e o que acompanha cada pacote.
+                <section id="planos" className="scroll-mt-24 overflow-x-clip pt-10 pb-16 md:pt-14 md:pb-24" aria-labelledby="plans-title">
+                    <div className="site-container">
+                        <div className="mx-auto max-w-2xl text-center">
+                            <PlansHeading />
+                            <p className="mt-4 text-base text-muted-foreground md:text-lg">
+                                Compare valores, implantação e o que acompanha cada pacote.
+                            </p>
+                        </div>
+                        <PricingCards pricing={pricing} />
+                        <p className="mx-auto mt-8 max-w-2xl text-center text-sm leading-relaxed text-muted-foreground">
+                            O domínio é registrado em seu nome e pago à parte. Textos, fotos, loja virtual, agendamento, anúncios e alterações maiores têm orçamento separado.
                         </p>
                     </div>
-                    <PricingCards pricing={pricing} />
-                    <p className="mx-auto mt-8 max-w-2xl text-center text-sm leading-relaxed text-muted-foreground">
-                        O domínio é registrado em seu nome e pago à parte. Textos, fotos, loja virtual, agendamento, anúncios e alterações maiores têm orçamento separado.
-                    </p>
                 </section>
 
                 <section className="corner-glow-tl border-y border-white/[0.06] bg-[#08080C] py-14 md:py-22" aria-labelledby="proof-title">

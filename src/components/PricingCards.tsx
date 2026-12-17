@@ -167,7 +167,10 @@ export default function PricingCards({ pricing }: { pricing: Pricing }) {
                 <Reveal
                     key={plan.name}
                     delay={index * 0.1}
-                    className={cn("flex", plan.featured && "md:-translate-y-2")}
+                    className={cn(
+                        "flex max-md:visible! max-md:transform-none! max-md:opacity-100!",
+                        plan.featured && "md:-translate-y-2",
+                    )}
                 >
                     {plan.featured ? (
                         <StarBorder
