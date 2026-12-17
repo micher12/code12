@@ -1,98 +1,116 @@
 "use client";
 
-import { useInView } from "framer-motion";
-import { useRef } from "react";
+import { motion } from "motion/react";
+import { BlurHeading, Reveal, SparkleDivider } from "@/components/SalesEffects";
+import CountUp from "@/components/react-bits/CountUp";
+import SpotlightCard from "@/components/react-bits/SpotlightCard";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/shadcn/avatar";
 
-const tecnologias = [
-  { name: "JavaScript / TypeScript", habilidade: 96 },
-  { name: "Next.js", habilidade: 90 },
-  { name: "React", habilidade: 78 },
-  { name: "Java", habilidade: 80 },
-  { name: "PHP", habilidade: 75 },
-  { name: "Python", habilidade: 75 },
-];
-
-const tecnologias2 = [
-  { name: "HTML / CSS", habilidade: 100 },
-  { name: "Tailwind CSS", habilidade: 95 },
-  { name: "SQL", habilidade: 98 },
-  { name: "Firebase", habilidade: 95 },
-  { name: "DynamoDB", habilidade: 80 },
-  { name: "Cloudflare D1", habilidade: 95 },
-];
+const technologies = [
+    ["JavaScript / TypeScript", 96],
+    ["Next.js", 90],
+    ["React", 78],
+    ["Java", 80],
+    ["PHP", 75],
+    ["Python", 75],
+    ["HTML / CSS", 100],
+    ["Tailwind CSS", 95],
+    ["SQL", 98],
+    ["Firebase", 95],
+    ["DynamoDB", 80],
+    ["Cloudflare D1", 95],
+] as const;
 
 export default function Sobre() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, amount: 0.3 });
+    return (
+        <section id="tecnologias" className="scroll-mt-24 border-y border-white/[0.06] bg-[#08080C] py-14 md:py-22" aria-labelledby="technology-title">
+            <div className="site-container">
+                <BlurHeading
+                    as="h2"
+                    id="technology-title"
+                    text="Sobre mim &"
+                    accentText="tecnologias."
+                    trigger="view"
+                    inlineAccent
+                    className="text-4xl leading-tight md:text-5xl"
+                />
 
-  return (
-    <div id="sobre" className="relative overflow-hidden py-28">
-      <div className="pointer-events-none absolute left-0 top-0 h-[30rem] w-[30rem] rounded-full glow-teal blur-3xl opacity-30" />
+                <div className="mt-9 grid gap-5 lg:grid-cols-[0.82fr_1.18fr]">
+                    <Reveal className="flex">
+                        <SpotlightCard
+                            className="corner-glow flex w-full flex-col items-center rounded-3xl! border border-white/[0.08] bg-[#0B0B10]! p-8! text-center shadow-[0_24px_60px_-28px_rgba(0,0,0,0.95)]!"
+                            spotlightColor="rgba(226, 234, 248, 0.2)"
+                            spotlightSize={300}
+                            intensity={0.2}
+                            borderGlow={0.8}
+                            flare={true}
+                        >
+                            <Avatar className="size-32 border border-white/[0.15] ring-4 ring-white/[0.04]">
+                                <AvatarImage src="/perfil.jpg" alt="Retrato de Michel Alves da Silva" className="object-cover" />
+                                <AvatarFallback>MS</AvatarFallback>
+                            </Avatar>
+                            <h3 className="mt-5 font-serif text-3xl leading-tight font-normal italic text-[#F2F2F7]">
+                                Michel Alves da Silva
+                            </h3>
+                            <p className="mt-1 font-code text-xs tracking-wider text-brand-teal uppercase">
+                                Desenvolvedor FullStack
+                            </p>
+                            <SparkleDivider className="my-5 w-full" />
+                            <p className="text-sm leading-relaxed text-muted-foreground">
+                                Especializado em WebApps completos, responsivos e com back-end totalmente integrado. Atualmente atuo como freelancer desenvolvendo sites e sistemas do zero ao deploy.
+                            </p>
+                        </SpotlightCard>
+                    </Reveal>
 
-      <div className="container-xl relative z-10">
-        <p className="eyebrow">01 · Perfil</p>
-        <h2 className="display mt-5 text-4xl font-semibold tracking-tight sm:text-5xl">
-          Sobre <span className="text-amber-300">mim</span>
-        </h2>
-
-        <div className="mt-14 grid gap-8 lg:grid-cols-[0.85fr_1.15fr]">
-          {/* Portrait card */}
-          <div
-            className={`relative overflow-hidden rounded-2xl border border-white/10 bg-surface p-8 transition-all duration-700 ${
-              isInView ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
-            }`}
-          >
-            <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full glow-amber blur-2xl opacity-40" />
-            <div className="relative mx-auto h-44 w-44 overflow-hidden rounded-full border-2 border-amber-400/40">
-              <div className="h-full w-full bg-cover bg-center" style={{ backgroundImage: "url('perfil.jpg')" }} />
-            </div>
-            <p className="display mt-6 text-center text-lg font-semibold">Michel Alves da Silva</p>
-            <p className="mono mt-1 text-center text-xs uppercase tracking-widest text-amber-300">
-              Desenvolvedor FullStack
-            </p>
-            <div className="line my-6" />
-            <p className="text-center leading-relaxed text-muted-foreground">
-              Especializado em WebApps completos, responsivos e com back-end totalmente integrado.
-              Atualmente atuo como freelancer desenvolvendo sites do zero ao deploy.
-            </p>
-          </div>
-
-          {/* Skills */}
-          <div
-            ref={ref}
-            className={`grid gap-x-10 gap-y-8 rounded-2xl border border-white/10 bg-surface p-8 transition-all duration-700 delay-150 sm:grid-cols-2 ${
-              isInView ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
-            }`}
-          >
-            <div className="flex flex-col gap-5">
-              {tecnologias.map((item, i) => (
-                <div key={item.name}>
-                  <div className="mb-2 flex items-center justify-between">
-                    <span className="text-sm font-medium">{item.name}</span>
-                    <span className="mono text-xs text-slate-400">{item.habilidade}%</span>
-                  </div>
-                  <div className={`skill-bar ${isInView ? "in" : ""}`} style={{ ["--d" as string]: `${i * 90}ms` }}>
-                    <span className="bg-gradient-to-r from-amber-400 to-amber-300" style={{ width: `${item.habilidade}%` }} />
-                  </div>
+                    <Reveal delay={0.12} className="flex">
+                        <SpotlightCard
+                            className="corner-glow flex w-full flex-col justify-between rounded-3xl! border border-white/[0.08] bg-[#0B0B10]! p-7! shadow-[0_24px_60px_-28px_rgba(0,0,0,0.95)]! sm:p-8!"
+                            spotlightColor="rgba(154, 223, 216, 0.18)"
+                            spotlightSize={340}
+                            intensity={0.18}
+                            borderGlow={0.75}
+                            flare={true}
+                        >
+                            <div className="mb-6 flex items-baseline justify-between gap-2">
+                                <h3 className="text-xl text-foreground">Stack & proficiência</h3>
+                                <span className="font-code text-xs text-muted-foreground">12 tecnologias</span>
+                            </div>
+                            <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+                                {technologies.map(([name, level], index) => (
+                                    <li key={name}>
+                                        <div className="mb-2 flex items-baseline justify-between gap-2 text-sm">
+                                            <span className="font-medium text-foreground/90">{name}</span>
+                                            <span className="font-code text-xs text-brand-teal tabular-nums">
+                                                <CountUp to={level} suffix="%" duration={1.1} delay={index * 0.04} trigger="view" />
+                                            </span>
+                                        </div>
+                                        <div
+                                            role="progressbar"
+                                            aria-label={name}
+                                            aria-valuenow={level}
+                                            aria-valuemin={0}
+                                            aria-valuemax={100}
+                                            className="h-2 w-full overflow-hidden rounded-full bg-white/[0.06]"
+                                        >
+                                            <motion.div
+                                                initial={{ scaleX: 0 }}
+                                                whileInView={{ scaleX: level / 100 }}
+                                                viewport={{ once: true, amount: 0.3 }}
+                                                transition={{
+                                                    duration: 0.85,
+                                                    delay: index * 0.04,
+                                                    ease: [0.22, 1, 0.36, 1],
+                                                }}
+                                                className="h-full w-full origin-left rounded-full bg-linear-to-r from-white/50 via-[#D6E6EA] to-brand-teal"
+                                            />
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
+                        </SpotlightCard>
+                    </Reveal>
                 </div>
-              ))}
             </div>
-            <div className="flex flex-col gap-5">
-              {tecnologias2.map((item, i) => (
-                <div key={item.name}>
-                  <div className="mb-2 flex items-center justify-between">
-                    <span className="text-sm font-medium">{item.name}</span>
-                    <span className="mono text-xs text-slate-400">{item.habilidade}%</span>
-                  </div>
-                  <div className={`skill-bar ${isInView ? "in" : ""}`} style={{ ["--d" as string]: `${i * 90}ms` }}>
-                    <span className="bg-gradient-to-r from-teal-400 to-teal-300" style={{ width: `${item.habilidade}%` }} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+        </section>
+    );
 }

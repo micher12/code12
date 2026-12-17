@@ -1,46 +1,44 @@
 "use client";
 
 import { ChevronUp } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
+import { Button } from "@/components/shadcn/button";
 
-export default function BackToTop(){
+export default function BackToTop() {
+    const [visible, setVisible] = useState(false);
 
-    const [ativado, setAtivado] = useState(false);
-
-    useEffect(()=>{
-
-        const scrolled = ()=>{
-            const altura = window.scrollY;
-
-            if(altura > 300)
-                return setAtivado(true);
-
-            return setAtivado(false);
+    useEffect(() => {
+        function sync() {
+            setVisible(window.scrollY > 300);
         }
 
-        window.addEventListener("scroll",scrolled);
+        sync();
+        window.addEventListener("scroll", sync, { passive: true });
+        return () => window.removeEventListener("scroll", sync);
+    }, []);
 
-        return ()=>{
-            window.removeEventListener("scroll", scrolled);
-        }
-
-    },[]);
-
-    const backTop = ()=>{
-        window.scrollTo({
-            top: 0,
-            behavior: "smooth"
-        })
-    }
-
-    if(ativado)
-        return(
-            <button
-                onClick={backTop}
-                aria-label="Voltar ao topo"
-                className={`fadeInUp fixed bottom-5 right-5 z-40 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-amber-400/30 bg-[#0d0d12]/80 text-amber-300 shadow-xl backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:border-amber-400/60 hover:text-amber-200`}
-            >
-                <ChevronUp className="h-5 w-5" />
-            </button>
-        )
+    return (
+        <AnimatePresence>
+            {visible && (
+                <motion.div
+                    initial={{ opacity: 0, y: 12, scale: 0.9 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 12, scale: 0.9 }}
+                    transition={{ duration: 0.22, ease: "easeOut" }}
+                    className="fixed right-5 bottom-5 z-40"
+                >
+                    <Button
+                        variant="outline"
+                        size="icon"
+                        className="size-11 rounded-full border-white/[0.12] bg-[#0B0B10]/90 text-foreground shadow-[0_10px_30px_-10px_rgba(0,0,0,0.85)] backdrop-blur-md transition-colors hover:border-white/25 hover:bg-[#161620]"
+                        aria-label="Voltar ao topo"
+                        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                    >
+                        <ChevronUp aria-hidden="true" />
+                    </Button>
+                </motion.div>
+            )}
+        </AnimatePresence>
+    );
 }

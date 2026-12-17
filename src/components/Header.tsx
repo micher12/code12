@@ -1,170 +1,49 @@
 "use client";
 
-import { ContextProvider, GetContext } from "@/lib/ContextProvider";
 import Image from "next/image";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
-import { useEffect, useState } from "react";
-import { cn } from "@/lib/utils";
+import PillNav from "@/components/react-bits/PillNav";
+import { Button } from "@/components/shadcn/button";
+import { salesContact } from "@/lib/sales-contact";
 
-const NAV = [
-    { href: "/", label: "Início" },
-    { href: "/sobre", label: "Sobre" },
-    { href: "/projetos", label: "Projetos" },
-];
-
-export default function Header() {
-    const [scrolled, setScrolled] = useState(false);
-    const [mobile, setMobile] = useState(false);
-    const { path, setPath, mobileMenu, navegation, setMobileMenu, ignoreScroll } = GetContext() as ContextProvider;
-
-    useEffect(() => {
-        function Scrolled() {
-            const height = window.scrollY;
-            const alturaSobre = (document.getElementById("sobre"))?.getBoundingClientRect().top ?? 0 - window.scrollY;
-            const alturaProjetos = (document.getElementById("projetos"))?.getBoundingClientRect().top ?? 0 - window.screenY;
-
-            if (height > 200 && !scrolled) return setScrolled(true);
-            if (height < 200 && scrolled) return setScrolled(false);
-
-            if (!ignoreScroll) {
-                if (alturaSobre && alturaSobre > 0) return setPath("/");
-                if (alturaProjetos && alturaProjetos > 0) return setPath("/sobre");
-                else return setPath("/projetos");
-            }
-        }
-
-        function resized() {
-            const width = window.innerWidth;
-            if (width <= 640) return setMobile(true);
-            if (mobileMenu) setMobileMenu(false);
-            return setMobile(false);
-        }
-
-        resized();
-        Scrolled();
-
-        window.addEventListener("scroll", Scrolled);
-        window.addEventListener("resize", resized);
-
-        return () => {
-            window.removeEventListener("scroll", Scrolled);
-            window.removeEventListener("resize", resized);
-        };
-    }, [mobileMenu, scrolled, ignoreScroll]);
-
-    function openMobileMenu() {
-        if (!mobile) return;
-        setMobileMenu(!mobileMenu);
-    }
-
+export default function Header({ isAbout = false }: { isAbout?: boolean }) {
     return (
         <>
-            <header
-                className={`fixed left-1/2 top-4 z-[41] flex -translate-x-1/2 items-center rounded-2xl border px-4 py-2 backdrop-blur-xl transition-all duration-500
-                ${mobile ? "w-[92%]" : "w-fit"}
-                ${scrolled || mobileMenu
-                    ? "border-white/10 bg-[#0d0d12]/90 shadow-2xl"
-                    : "border-white/5 bg-[#0d0d12]/40"
-                }
-                ${mobile ? "flex-col" : "justify-between"}`}
-            >
-                <div className="flex w-full items-center justify-between gap-3">
-                    <Link href="/" aria-label="Code12 — início" onClick={navegation}>
-                        <Image
-                            src={"/icon.png"}
-                            width={34}
-                            height={80}
-                            alt="Code12 logo"
-                            priority={true}
-                            className="p-0.5"
-                        />
-                    </Link>
-
-                    {!mobile && (
-                        <>
-                            <nav className="flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.02] px-1.5 py-1">
-                                {NAV.map((n) => (
-                                    <Link
-                                        key={n.href}
-                                        onClick={navegation}
-                                        href={n.href}
-                                        aria-current={path === n.href ? "page" : undefined}
-                                        className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-300 ${path === n.href
-                                            ? "bg-white/10 text-white"
-                                            : "text-slate-400 hover:text-slate-100"
-                                            }`}
-                                    >
-                                        {n.label}
-                                    </Link>
-                                ))}
-                            </nav>
-                            <Link
-                                onClick={navegation}
-                                href={"/contato"}
-                                className="btn btn-primary !px-5 !py-1.5 text-sm text-center"
-                            >
-                                Contato
-                            </Link>
-                        </>
-                    )}
-
-                    {mobile && (
-                        <button
-                            type="button"
-                            onClick={openMobileMenu}
-                            aria-expanded={mobileMenu}
-                            aria-controls="mobile-nav"
-                            aria-label={mobileMenu ? "Fechar menu" : "Abrir menu"}
-                            className={cn("flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-slate-200 transition-colors duration-300 hover:border-amber-400/50 hover:text-amber-300")}
-                        >
-                            <span className="relative block h-4 w-4">
-                                <Menu
-                                    className={`absolute inset-0 h-4 w-4 transition-all duration-300 ${mobileMenu ? "scale-50 rotate-90 opacity-0" : "scale-100 rotate-0 opacity-100"
-                                        }`}
-                                />
-                                <X
-                                    className={`absolute inset-0 h-4 w-4 transition-all duration-300 ${mobileMenu ? "scale-100 rotate-0 opacity-100" : "scale-50 -rotate-90 opacity-0"
-                                        }`}
-                                />
-                            </span>
-                        </button>
-                    )}
-                </div>
-
-                <div
-                    id="mobile-nav"
-                    className={`
-                        ${mobile ? "grid" : "hidden"}
-                        w-full transition-[grid-template-rows] duration-500 ease-out 
-                        ${mobileMenu ? "grid-rows-[1fr]" : "grid-rows-[0fr]"} 
-                        
-                    }`}
+            <Button asChild className="fixed top-2 left-2 z-50 -translate-y-40 focus-visible:translate-y-0">
+                <a href="#conteudo">Pular para o conteúdo</a>
+            </Button>
+            <header className="sticky top-3 z-40 mx-auto mt-3 flex min-h-14 w-[min(calc(100%_-_2rem),82.75rem)] items-center justify-between gap-2 rounded-full border border-white/[0.08] bg-[#0B0B10]/80 px-3 py-2 shadow-[0_12px_40px_-16px_rgba(0,0,0,0.85)] backdrop-blur-xl sm:top-4 sm:mt-4 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:gap-4 sm:px-4">
+                <Link
+                    href="/"
+                    className="flex w-fit items-center gap-2 rounded-full px-1.5 py-1 font-heading text-2xl leading-none font-bold tracking-[-0.04em] text-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-ring"
+                    aria-label="Code12, início"
                 >
-                    <div className="overflow-hidden">
-                        <div className="flex flex-col gap-1 border-t border-white/10 pt-3 pb-1">
-                            {NAV.map((n) => (
-                                <Link
-                                    key={n.href}
-                                    onClick={navegation}
-                                    href={n.href}
-                                    aria-current={path === n.href ? "page" : undefined}
-                                    className={`rounded-lg px-4 py-2.5 text-center text-base font-medium transition-colors duration-300 ${path === n.href ? "bg-white/10 text-white" : "text-slate-400 hover:text-slate-100"
-                                        }`}
-                                >
-                                    {n.label}
-                                </Link>
-                            ))}
-                            <Link onClick={navegation} href={"/contato"} className="btn btn-primary mt-1 w-full justify-center !py-2.5 text-sm">
-                                Contato
-                            </Link>
-                        </div>
-                    </div>
-                </div>
+                    <Image src="/icon.png" width={24} height={28} className="h-7 w-6 object-contain" alt="" priority />
+                    <span>code12</span>
+                </Link>
+                <PillNav
+                    ariaLabel="Navegação principal"
+                    linkComponent={Link}
+                    items={[
+                        { label: "Planos", href: isAbout ? "/#planos" : "#planos" },
+                        { label: "Sobre", href: "/sobre" },
+                    ]}
+                    activeHref={isAbout ? "/sobre" : ""}
+                    surface="none"
+                    size="sm"
+                    collapse="never"
+                    hoverEffect="fill"
+                    indicator="pill"
+                    highlightColor="rgba(255, 255, 255, 0.1)"
+                    highlightTextColor="#F5F5F7"
+                    textColor="#9A9AA6"
+                    intro={true}
+                    bounce={0.22}
+                />
+                <Button asChild className="btn-pearl hidden h-10 justify-self-end rounded-full border-0 px-5 hover:brightness-105 sm:inline-flex">
+                    <a href={salesContact()}>Pedir orçamento</a>
+                </Button>
             </header>
-            {mobileMenu && (
-                <div onClick={() => setMobileMenu(false)} className="fadeIn-sm fixed inset-0 z-40 bg-black/60 backdrop-blur-sm" />
-            )}
         </>
     );
 }

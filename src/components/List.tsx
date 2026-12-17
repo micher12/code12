@@ -1,40 +1,26 @@
-import { LucideProps } from "lucide-react";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import { ForwardRefExoticComponent, RefAttributes } from "react";
+import type { LucideIcon } from "lucide-react";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/shadcn/accordion";
 
-interface listItems {
-  icon: ForwardRefExoticComponent<Omit<LucideProps, "ref"> & RefAttributes<SVGSVGElement>>;
-  title: string;
-  content: string;
+interface ProjectDetail {
+    icon: LucideIcon;
+    title: string;
+    content: string;
 }
 
-export default function List({ items }: { items: listItems[] }) {
-  return (
-    <div className="w-full">
-      <Accordion type="single" collapsible className="w-full rounded-2xl border border-white/10 bg-surface/60 px-5 py-2" defaultValue={items[0]?.title}>
-        {items.map((item, index) => (
-          <AccordionItem value={item.title} key={index} className="border-white/10">
-            <AccordionTrigger className="py-4 text-[15px] leading-6 hover:no-underline hover:text-amber-300">
-              <span className="flex items-center gap-3">
-                <item.icon
-                  size={20}
-                  className="shrink-0 text-teal-300/70"
-                  aria-hidden="true"
-                />
-                <span className="text-current">{item.title}</span>
-              </span>
-            </AccordionTrigger>
-            <AccordionContent className="ps-9 text-muted-foreground leading-relaxed">
-              {item.content}
-            </AccordionContent>
-          </AccordionItem>
-        ))}
-      </Accordion>
-    </div>
-  );
+export default function List({ items }: { items: ProjectDetail[] }) {
+    return (
+        <Accordion type="single" collapsible className="border-t border-white/[0.08]" defaultValue={items[0]?.title}>
+            {items.map(({ icon: Icon, title, content }) => (
+                <AccordionItem value={title} key={title} className="border-white/[0.08]">
+                    <AccordionTrigger className="min-h-11 py-2.5 text-foreground/90 hover:text-brand-teal hover:no-underline">
+                        <span className="flex items-center gap-2.5">
+                            <Icon size={17} className="shrink-0 text-brand-teal" aria-hidden="true" />
+                            {title}
+                        </span>
+                    </AccordionTrigger>
+                    <AccordionContent className="ps-7 leading-relaxed text-muted-foreground">{content}</AccordionContent>
+                </AccordionItem>
+            ))}
+        </Accordion>
+    );
 }

@@ -1,194 +1,220 @@
 "use client";
 
-import { ContextProvider, GetContext } from "@/lib/ContextProvider";
-import { ArrowDown, Github, Linkedin, Mail } from "lucide-react";
-import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { ArrowDown, Mail } from "lucide-react";
+import { FaGithub, FaLinkedin } from "react-icons/fa6";
+import { useEffect, useState } from "react";
+import { BlurHeading, CornerLightRays, SpecularAction, useReducedMotion } from "@/components/SalesEffects";
+import LogoLoop, { type LogoItem } from "@/components/react-bits/LogoLoop";
+import Magnet from "@/components/react-bits/Magnet";
+import ShinyText from "@/components/react-bits/ShinyText";
+import SpotlightCard from "@/components/react-bits/SpotlightCard";
+import { Button } from "@/components/shadcn/button";
 
-type Line = { type: "cmd" | "ok" | "out"; text: string };
+type Line = { type: "cmd" | "ok"; text: string };
 
 const LINES: Line[] = [
-  { type: "cmd", text: "code12.init({ role: 'fullstack' })" },
-  { type: "ok", text: "stack → Next.js · React · TypeScript" },
-  { type: "ok", text: "data → SQL · DynamoDB · D1" },
-  { type: "ok", text: "ai   → BERTimbau · CNN" },
-  { type: "ok", text: "ship → PWA · SEO · seguro" },
+    { type: "cmd", text: "code12.init({ role: 'fullstack' })" },
+    { type: "ok", text: "stack → Next.js · React · TypeScript" },
+    { type: "ok", text: "data  → SQL · DynamoDB · D1" },
+    { type: "ok", text: "ai    → BERTimbau · CNN" },
+    { type: "ok", text: "ship  → PWA · SEO · seguro" },
 ];
 
 const STACK = [
-  "Next.js", "React", "TypeScript", "JavaScript", "Node.js", "Tailwind",
-  "PHP", "Python", "Java", "MySQL", "PostgreSQL", "DynamoDB", "Firebase",
+    "Next.js",
+    "React",
+    "TypeScript",
+    "Node.js",
+    "Tailwind CSS",
+    "Python",
+    "Java",
+    "PHP",
+    "PostgreSQL",
+    "MySQL",
+    "DynamoDB",
+    "Firebase",
+    "Cloudflare D1",
+];
+
+const stackLogos: LogoItem[] = STACK.map((tech) => ({
+    node: (
+        <span className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#0B0B10]/90 px-4 py-1.5 font-code text-xs text-muted-foreground transition-colors hover:border-white/20 hover:text-foreground">
+            <span className="size-1.5 rounded-full bg-brand-teal/80" aria-hidden="true" />
+            {tech}
+        </span>
+    ),
+    ariaLabel: tech,
+}));
+
+const socials = [
+    { icon: FaGithub, href: "https://github.com/micher12", label: "GitHub" },
+    { icon: FaLinkedin, href: "https://www.linkedin.com/in/michel-alves-dev/", label: "LinkedIn" },
+    { icon: Mail, href: "mailto:contatocode12@gmail.com", label: "E-mail" },
 ];
 
 export default function Hero() {
-  const { navegation } = GetContext() as ContextProvider;
-  const [typed, setTyped] = useState<Line[]>([]);
-  const [done, setDone] = useState(false);
-  const [reduced, setReduced] = useState(false);
-  const doneRef = useRef(false);
+    const reduceMotion = useReducedMotion();
+    const [typed, setTyped] = useState<Line[]>([]);
+    const [done, setDone] = useState(false);
+    const terminalLines = reduceMotion ? LINES : typed;
+    const terminalDone = reduceMotion || done;
 
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReduced(mq.matches);
-    if (mq.matches) {
-      setTyped(LINES);
-      setDone(true);
-      doneRef.current = true;
-      return;
-    }
-  }, []);
+    useEffect(() => {
+        if (reduceMotion) return;
 
-  useEffect(() => {
-    if (reduced || doneRef.current) return;
-    let li = 0;
-    let ci = 0;
-    let timer: ReturnType<typeof setTimeout>;
-    const next = () => {
-      if (li >= LINES.length) {
-        doneRef.current = true;
-        setDone(true);
-        return;
-      }
-      const line = LINES[li];
-      if (ci < line.text.length) {
-        ci++;
-        setTyped((prev) => {
-          const copy = prev.slice(0, li);
-          copy.push({ ...line, text: line.text.slice(0, ci) });
-          return copy;
-        });
-        timer = setTimeout(next, 12 + Math.random() * 20);
-      } else {
-        li++;
-        ci = 0;
-        timer = setTimeout(next, 180);
-      }
-    };
-    next();
-    return () => clearTimeout(timer);
-  }, [reduced]);
+        let li = 0;
+        let ci = 0;
+        let timer: ReturnType<typeof setTimeout>;
 
-  const scrollToProjetos = () => {
-    document.getElementById("projetos")?.scrollIntoView({ behavior: "smooth" });
-  };
+        const next = () => {
+            if (li >= LINES.length) {
+                setDone(true);
+                return;
+            }
+            const line = LINES[li];
+            if (ci < line.text.length) {
+                ci++;
+                const snapshot = { ...line, text: line.text.slice(0, ci) };
+                const currentIndex = li;
+                setTyped((prev) => {
+                    const copy = prev.slice(0, currentIndex);
+                    copy.push(snapshot);
+                    return copy;
+                });
+                timer = setTimeout(next, 14 + Math.random() * 18);
+            } else {
+                li++;
+                ci = 0;
+                timer = setTimeout(next, 160);
+            }
+        };
 
-  return (
-    <main id="home" className="relative min-h-screen overflow-hidden pt-30">
-      {/* ambient glows */}
-      <div className="pointer-events-none absolute -top-40 -left-40 h-[42rem] w-[42rem] rounded-full glow-amber blur-3xl" />
-      <div className="pointer-events-none absolute top-1/3 -right-40 h-[36rem] w-[36rem] rounded-full glow-teal blur-3xl" />
-      <div className="pointer-events-none absolute bottom-0 left-1/4 h-[24rem] w-[24rem] rounded-full glow-amber blur-3xl opacity-40" />
+        timer = setTimeout(() => {
+            setTyped([]);
+            setDone(false);
+            next();
+        }, 250);
+        return () => clearTimeout(timer);
+    }, [reduceMotion]);
 
-      <div className="container-xl relative z-10 grid items-center gap-14 pt-36 pb-20 lg:grid-cols-[1.02fr_0.98fr] lg:gap-12 lg:pt-40">
-        {/* Left — copy */}
-        <div>
-          <p className="eyebrow fadeInUp">Code12 — Portfólio · Michel</p>
+    return (
+        <section className="relative isolate overflow-hidden pt-14 pb-12 md:pt-20 md:pb-16" aria-labelledby="about-title">
+            <CornerLightRays raysOrigin="top-right" opacity={0.38} />
+            <div
+                aria-hidden="true"
+                className="bg-obsidian-grid pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-56 mask-[linear-gradient(to_top,black_0%,transparent_85%)]"
+            />
 
-          <h1 className="display mt-6 text-[2.6rem] font-semibold leading-[1.04] tracking-tight sm:text-6xl xl:text-7xl fadeInUp" style={{ animationDelay: "0.08s" }}>
-            Ideias viram{" "}
-            <span className="relative text-amber-300">
-              código
-              <span className="absolute inset-x-0 -bottom-1 h-1 rounded-full bg-gradient-to-r from-amber-400/0 via-amber-400 to-amber-400/0" />
-            </span>,{" "}
-            código vira{" "}
-            <span className="text-teal-300">experiência</span>.
-          </h1>
+            <div className="site-container grid items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-14">
+                <div>
+                    <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-[#0B0B10]/85 px-4 py-1.5 backdrop-blur-md">
+                        <span className="size-1.5 rounded-full bg-brand-teal" aria-hidden="true" />
+                        <ShinyText
+                            text="Disponível para novos projetos"
+                            color="#9A9AA6"
+                            shineColor="#FFFFFF"
+                            speed={2.8}
+                            className="text-xs font-medium tracking-wide"
+                        />
+                    </div>
 
-          <p className="mt-8 max-w-xl text-lg leading-relaxed text-muted-foreground fadeInUp" style={{ animationDelay: "0.16s" }}>
-            Sou Michel, desenvolvedor fullstack. Construo WebApps completos — dashboards,
-            inteligência artificial e estruturas de dados — com back-end integrado, pensados
-            para performar e surpreender.
-          </p>
+                    <BlurHeading
+                        as="h1"
+                        id="about-title"
+                        text="Ideias viram código,"
+                        accentText="código vira experiência."
+                        trigger="load"
+                        className="max-w-[18ch] text-[clamp(2.5rem,4.8vw,4rem)] leading-[1.03]"
+                    />
 
-          <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center fadeInUp" style={{ animationDelay: "0.24s" }}>
-            <button onClick={scrollToProjetos} className="btn btn-primary">
-              Ver projetos <ArrowDown className="h-4 w-4" />
-            </button>
-            <Link onClick={navegation} href={"/sobre"} className="btn btn-ghost">
-              Sobre mim
-            </Link>
-          </div>
+                    <p className="mt-5 max-w-[54ch] text-base leading-relaxed text-muted-foreground md:text-lg">
+                        Sou Michel, desenvolvedor fullstack. Construo WebApps completos, de dashboards a projetos de inteligência artificial e estruturas de dados, com back-end integrado.
+                    </p>
 
-          <div className="mt-10 flex items-center gap-3 fadeInUp" style={{ animationDelay: "0.32s" }}>
-            <span className="mono text-xs uppercase tracking-widest text-muted-foreground">Redes</span>
-            <span className="line w-8" />
-            <div className="flex gap-1.5">
-              {[
-                { icon: <Github className="h-[18px] w-[18px]" />, href: "https://www.github.com/micher12", label: "GitHub" },
-                { icon: <Linkedin className="h-[18px] w-[18px]" />, href: "https://www.linkedin.com/in/michel-alves-da-silva-0a1834212/", label: "LinkedIn" },
-                { icon: <Mail className="h-[18px] w-[18px]" />, href: `mailto:${process.env.NEXT_PUBLIC_EMAIL}?subject=Contato&body=Olá vim pelo website!`, label: "Email" },
-              ].map((s, i) => (
-                <Link
-                  key={i}
-                  target="_blank"
-                  href={s.href}
-                  aria-label={s.label}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-slate-300 transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-400/60 hover:text-amber-300"
+                    <div className="mt-7 flex flex-wrap items-center gap-3">
+                        <Magnet padding={44} magnetStrength={4} scale={1.02}>
+                            <Button asChild size="lg" className="btn-pearl h-12 rounded-full border-0 px-7 hover:brightness-105">
+                                <a href="#projetos" className="gap-2">
+                                    Ver projetos
+                                    <ArrowDown size={16} aria-hidden="true" />
+                                </a>
+                            </Button>
+                        </Magnet>
+                        <SpecularAction href="#contato">
+                            Contato
+                        </SpecularAction>
+                    </div>
+
+                    <div className="mt-7 flex flex-wrap items-center gap-2.5">
+                        {socials.map(({ icon: Icon, href, label }) => (
+                            <Button
+                                key={label}
+                                asChild
+                                variant="outline"
+                                size="sm"
+                                className="h-9 rounded-full border-white/[0.09] bg-white/[0.03] px-3.5 text-xs text-muted-foreground hover:border-white/20 hover:bg-white/[0.08] hover:text-foreground"
+                            >
+                                <a href={href} target={href.startsWith("https:") ? "_blank" : undefined} rel="noreferrer" className="gap-1.5">
+                                    <Icon size={14} aria-hidden="true" />
+                                    {label}
+                                </a>
+                            </Button>
+                        ))}
+                    </div>
+                </div>
+
+                <SpotlightCard
+                    className="corner-glow rounded-3xl! border border-white/[0.09] bg-[#0B0B10]! p-0! shadow-[0_24px_60px_-28px_rgba(0,0,0,0.95)]!"
+                    spotlightColor="rgba(154, 223, 216, 0.22)"
+                    spotlightSize={320}
+                    intensity={0.22}
+                    borderGlow={0.8}
+                    flare={true}
                 >
-                  {s.icon}
-                </Link>
-              ))}
+                    <div className="flex items-center justify-between border-b border-white/[0.07] px-5 py-3.5">
+                        <div className="flex items-center gap-2" aria-hidden="true">
+                            <span className="size-2.5 rounded-full bg-white/15" />
+                            <span className="size-2.5 rounded-full bg-white/15" />
+                            <span className="size-2.5 rounded-full bg-white/15" />
+                        </div>
+                        <code className="font-code text-xs text-muted-foreground">code12/build.ts</code>
+                        <span className="font-code text-[11px] text-brand-teal/85">{terminalDone ? "ready" : "running"}</span>
+                    </div>
+                    <div className="min-h-[14.5rem] p-6 font-code text-xs leading-relaxed sm:text-sm" aria-label="Resumo técnico da stack Code12">
+                        <ul className="grid gap-2.5">
+                            {terminalLines.map((line, idx) => (
+                                <li key={idx} className="flex items-start gap-2.5">
+                                    <span className={line.type === "cmd" ? "text-foreground/70" : "text-brand-teal"}>
+                                        {line.type === "cmd" ? ">" : "✓"}
+                                    </span>
+                                    <span className={line.type === "cmd" ? "text-foreground" : "text-brand-teal/90"}>{line.text}</span>
+                                </li>
+                            ))}
+                            {!terminalDone && (
+                                <li aria-hidden="true" className="inline-block h-4 w-2 animate-pulse bg-brand-teal/80" />
+                            )}
+                        </ul>
+                        {terminalDone && (
+                            <p className="mt-5 border-t border-white/[0.07] pt-4 text-xs text-muted-foreground">
+                                <span className="text-brand-teal">$</span> Pronto para transformar seu projeto em produção.
+                            </p>
+                        )}
+                    </div>
+                </SpotlightCard>
             </div>
-          </div>
-        </div>
 
-        {/* Right — signature terminal */}
-        <div className="relative fadeInUp" style={{ animationDelay: "0.2s" }}>
-          <div className="pointer-events-none absolute -inset-6 rounded-3xl glow-teal blur-2xl opacity-30" />
-          <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0d0d12]/90 shadow-2xl backdrop-blur">
-            <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
-              <div className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
-              </div>
-              <span className="mono text-xs text-slate-500">code12 — build.ts</span>
+            <div className="site-container mt-12 border-t border-white/[0.06] pt-8">
+                <LogoLoop
+                    logos={stackLogos}
+                    speed={48}
+                    direction="left"
+                    gap={14}
+                    pauseOnHover={true}
+                    fadeOut={true}
+                    fadeOutColor="#050507"
+                    ariaLabel="Tecnologias utilizadas pela Code12"
+                />
             </div>
-            <div className="mono min-h-[300px] space-y-1.5 p-5 text-[13px] leading-relaxed sm:min-h-[340px] sm:text-sm">
-              {typed.map((l, i) =>
-                l.type === "cmd" ? (
-                  <div key={i} className="flex">
-                    <span className="mr-2 text-amber-300">$</span>
-                    <span className="text-slate-100">{l.text}</span>
-                  </div>
-                ) : (
-                  <div key={i} className="flex items-start gap-2 pl-4">
-                    <span className="mt-0.5 text-teal-400">▸</span>
-                    <span className="text-slate-300">{l.text}</span>
-                  </div>
-                )
-              )}
-              {done && (
-                <div className="flex items-center gap-2 pt-2 text-teal-300">
-                  <span>✓</span>
-                  <span className="font-medium">ready — vamos construir.</span>
-                </div>
-              )}
-              {!reduced && !done && (
-                <div className="flex items-center gap-2 text-slate-400">
-                  <span className="term-caret" />
-                </div>
-              )}
-            </div>
-            <div className="flex items-center justify-between border-t border-white/10 px-5 py-3">
-              <span className="mono text-xs text-slate-500">uptime 100% · deploy ok</span>
-              <span className="mono text-xs text-teal-400">● online</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Marquee of stack */}
-      <div className="marquee relative z-10 border-y border-white/10 py-5">
-        <div className="marquee-track">
-          {[...STACK, ...STACK].map((s, i) => (
-            <span key={i} className="mono text-sm uppercase tracking-[0.2em] text-slate-500">
-              {s}
-              <span className="ml-6 text-amber-400/60">·</span>
-            </span>
-          ))}
-        </div>
-      </div>
-    </main>
-  );
+        </section>
+    );
 }
