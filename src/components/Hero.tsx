@@ -15,9 +15,9 @@ type Line = { type: "cmd" | "ok"; text: string };
 const LINES: Line[] = [
     { type: "cmd", text: "code12.init({ role: 'fullstack' })" },
     { type: "ok", text: "stack → Next.js · React · TypeScript" },
-    { type: "ok", text: "data  → SQL · DynamoDB · D1" },
-    { type: "ok", text: "ai    → BERTimbau · CNN" },
-    { type: "ok", text: "ship  → PWA · SEO · seguro" },
+    { type: "ok", text: "api   → Node.js · Spring Boot" },
+    { type: "ok", text: "data  → PostgreSQL · DynamoDB" },
+    { type: "ok", text: "ai    → Gemini · busca semântica" },
 ];
 
 const STACK = [
@@ -28,6 +28,7 @@ const STACK = [
     "Tailwind CSS",
     "Python",
     "Java",
+    "Spring Boot",
     "PHP",
     "PostgreSQL",
     "MySQL",
@@ -128,7 +129,7 @@ export default function Hero() {
                     />
 
                     <p className="mt-5 max-w-[54ch] text-base leading-relaxed text-muted-foreground md:text-lg">
-                        Sou Michel, desenvolvedor fullstack. Construo WebApps completos, de dashboards a projetos de inteligência artificial e estruturas de dados, com back-end integrado.
+                        Sou Michel, desenvolvedor full stack e bacharel em Ciência da Computação pela UNIP. Hoje atuo como Analista de Desenvolvimento na AGL Solutions, criando aplicações web e integrando interfaces, APIs e bancos de dados.
                     </p>
 
                     <div className="mt-7 flex flex-wrap items-center gap-3">
